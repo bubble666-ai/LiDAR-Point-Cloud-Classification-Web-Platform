@@ -14,6 +14,8 @@ from backend.src.ml.pointnet import PointNetSemSeg
 LOGGER = get_logger(__name__)
 
 DEFAULT_NUM_CLASSES = 5  # TODO: make configurable via metadata/model card.
+# Single canonical copy of the weights lives in artifacts/ (train script writes there too).
+_DEFAULT_WEIGHTS = Path(__file__).resolve().parents[3] / "artifacts" / "pointnet_weights.pt"
 _MODEL_LOADER: Optional["PointNetModelLoader"] = None
 
 
@@ -22,11 +24,7 @@ class PointNetModelLoader:
 
     def __init__(self, weights_path: Optional[str] = None, num_classes: int = DEFAULT_NUM_CLASSES) -> None:
         self.num_classes = num_classes
-        self.weights_path = (
-            Path(weights_path)
-            if weights_path
-            else Path(__file__).resolve().parent / "pointnet_weights.pt"
-        )
+        self.weights_path = Path(weights_path) if weights_path else _DEFAULT_WEIGHTS
         self._model: Optional[PointNetSemSeg] = None
         self._device: Optional[torch.device] = None
         self._lock = Lock()
